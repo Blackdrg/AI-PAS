@@ -1,0 +1,36 @@
+{
+  "name": "ai-automation-sme-desktop",
+  "version": "1.0.0",
+  "description": "Desktop app for AI-Powered Automation Solutions for SMEs",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron .",
+    "build": "electron-builder",
+    "dist": "electron-builder --publish=never"
+  },
+  "keywords": ["electron", "automation", "sme", "ai"],
+  "author": "Your Name",
+  "license": "ISC",
+  "devDependencies": {
+    "electron": "^25.0.0",
+    "electron-builder": "^24.0.0"
+  },
+  "dependencies": {
+    "electron-store": "^8.1.1"
+  },
+  "build": {
+    "appId": "com.yourcompany.ai-automation-sme",
+    "productName": "AI Automation SME",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "**/*",
+      "!dist/**/*"
+    ],
+    "win": {
+      "target": "nsis"
+    }
+  }
+}

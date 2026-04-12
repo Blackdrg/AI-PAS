@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ELLA - Your AI Assistant</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .container {
+            width: 90%;
+            max-width: 600px;
+            height: 80vh;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 20px 20px 0 0;
+            text-align: center;
+        }
+        .status { 
+            padding: 10px 20px; 
+            background: #f8f9fa; 
+            border-bottom: 1px solid #dee2e6;
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+        }
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .message.user { justify-content: flex-end; }
+        .message.ella { justify-content: flex-start; }
+        .message-content {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 18px;
+        }
+        .message.user .message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .message.ella .message-content {
+            background: white;
+            color: #333;
+            border: 1px solid #dee2e6;
+        }
+        .input-area {
+            padding: 20px;
+            background: white;
+            border-radius: 0 0 20px 20px;
+            border-top: 1px solid #dee2e6;
+        }
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+        input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #dee2e6;
+            border-radius: 25px;
+            font-size: 14px;
+            outline: none;
+        }
+        input:focus { border-color: #667eea; }
+        button {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        button:hover { transform: scale(1.05); }
+        button:active { transform: scale(0.95); }
+        .voice-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 20px;
+            padding: 0;
+        }
+        .voice-btn.listening {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(240, 147, 251, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(240, 147, 251, 0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 ELLA</h1>
+            <p>Your Emotionally Intelligent AI Assistant</p>
+        </div>
+        <div class="status">
+            <span id="status">Ready to chat</span>
+            <span id="emotion">😊 Neutral</span>
+        </div>
+        <div class="messages" id="messages">
+            <div class="message ella">
+                <div class="message-content">
+                    Hello! I'm ELLA 👋 I can understand your emotions and speak multiple languages!<br><br>
+                    Try saying:<br>
+                    • "I'm frustrated with my work"<br>
+                    • "Hola ELLA"<br>
+                    • "I'm so happy today!"
+                </div>
+            </div>
+        </div>
+        <div class="input-area">
+            <div class="input-group">
+                <button class="voice-btn" onclick="toggleVoice()" id="voiceBtn">🎤</button>
+                <input type="text" id="messageInput" placeholder="Type or speak..." onkeypress="if(event.key==='Enter') sendMessage()">
+                <button onclick="sendMessage()" id="sendBtn">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const messagesDiv = document.getElementById('messages');
+        const messageInput = document.getElementById('messageInput');
+        const statusSpan = document.getElementById('status');
+        const emotionSpan = document.getElementById('emotion');
+        const voiceBtn = document.getElementById('voiceBtn');
+        
+        let recognition = null;
+        let synthesis = window.speechSynthesis;
+        let isListening = false;
+        
+        // Emotion keywords
+        const emotions = {
+            happy: ['happy', 'great', 'awesome', 'excellent', 'wonderful', 'good', 'love', 'perfect', 'amazing'],
+            sad: ['sad', 'unhappy', 'disappointed', 'down', 'depressed'],
+            angry: ['angry', 'mad', 'furious', 'hate', 'terrible', 'worst'],
+            frustrated: ['frustrated', 'stuck', 'confused', 'difficult', 'problem', 'issue', 'not working'],
+            excited: ['excited', 'amazing', 'wow', 'incredible', 'fantastic'],
+            concerned: ['worried', 'concerned', 'anxious', 'help', 'need'],
+        };
+        
+        const emotionEmojis = {
+            happy: '😊', sad: '😢', angry: '😠', frustrated: '😤',
+            excited: '🚀', concerned: '🤔', neutral: '😐'
+        };
+        
+        // Initialize speech recognition
+        if ('webkitSpeechRecognition' in window) {
+            recognition = new webkitSpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            
+            recognition.onstart = () => {
+                isListening = true;
+                voiceBtn.classList.add('listening');
+                voiceBtn.textContent = '🔴';
+                statusSpan.textContent = 'Listening...';
+            };
+            
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                messageInput.value = transcript;
+                setTimeout(() => sendMessage(), 500);
+            };
+            
+            recognition.onerror = () => {
+                stopListening();
+                statusSpan.textContent = 'Voice error - try again';
+            };
+            
+            recognition.onend = () => stopListening();
+        } else {
+            voiceBtn.style.display = 'none';
+        }
+        
+        function toggleVoice() {
+            if (isListening) {
+                stopListening();
+            } else {
+                if (recognition) recognition.start();
+            }
+        }
+        
+        function stopListening() {
+            isListening = false;
+            voiceBtn.classList.remove('listening');
+            voiceBtn.textContent = '🎤';
+            statusSpan.textContent = 'Ready to chat';
+        }
+        
+        function detectEmotion(text) {
+            const lower = text.toLowerCase();
+            for (const [emotion, keywords] of Object.entries(emotions)) {
+                if (keywords.some(keyword => lower.includes(keyword))) {
+                    return emotion;
+                }
+            }
+            return 'neutral';
+        }
+        
+        function detectLanguage(text) {
+            const lower = text.toLowerCase();
+            if (lower.includes('hola') || lower.includes('gracias')) return 'es';
+            if (lower.includes('bonjour') || lower.includes('merci')) return 'fr';
+            if (lower.includes('hallo') || lower.includes('danke')) return 'de';
+            if (lower.includes('ciao') || lower.includes('grazie')) return 'it';
+            return 'en';
+        }
+        
+        function getResponse(message, emotion, language) {
+            const responses = {
+                en: {
+                    happy: "That's wonderful! I'm so glad to hear that! 😊 How can I help you today?",
+                    frustrated: "I understand your frustration. Let me help you resolve this! 💪 What specific issue are you facing?",
+                    angry: "I hear you. Let's work together to fix this situation. 🤝 Tell me what's wrong.",
+                    excited: "That's amazing! I'm excited too! 🚀 What would you like to explore?",
+                    concerned: "Don't worry, I'm here to help! 🤗 What do you need assistance with?",
+                    sad: "I'm sorry you're feeling down. I'm here for you. 💙 How can I support you?",
+                    neutral: "I'm here to help! What can I do for you? 🤖"
+                },
+                es: {
+                    happy: "¡Qué maravilloso! ¡Me alegra mucho escuchar eso! 😊",
+                    frustrated: "Entiendo tu frustración. ¡Déjame ayudarte a resolver esto! 💪",
+                    neutral: "¡Hola! Soy ELLA. ¿Cómo puedo ayudarte? 🤖"
+                },
+                fr: {
+                    happy: "C'est merveilleux! Je suis si content d'entendre ça! 😊",
+                    frustrated: "Je comprends votre frustration. Laissez-moi vous aider! 💪",
+                    neutral: "Bonjour! Je suis ELLA. Comment puis-je vous aider? 🤖"
+                }
+            };
+            
+            const langResponses = responses[language] || responses.en;
+            let response = langResponses[emotion] || langResponses.neutral;
+            
+            // Add context-specific help
+            const lower = message.toLowerCase();
+            if (lower.includes('lead')) {
+                response += " I can help you analyze leads, score them, and improve conversions!";
+            } else if (lower.includes('analytics') || lower.includes('report')) {
+                response += " I can generate reports and provide insights from your data!";
+            } else if (lower.includes('help')) {
+                response += " I'm here to guide you through any feature. What do you need?";
+            }
+            
+            return response;
+        }
+        
+        function speak(text) {
+            if (!synthesis) return;
+            
+            synthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = 1.0;
+            utterance.pitch = 1.1;
+            utterance.volume = 1.0;
+            
+            const voices = synthesis.getVoices();
+            const femaleVoice = voices.find(v => 
+                v.name.includes('Female') || v.name.includes('Samantha') ||
+                v.name.includes('Victoria') || v.name.includes('Karen')
+            );
+            if (femaleVoice) utterance.voice = femaleVoice;
+            
+            utterance.onstart = () => {
+                statusSpan.textContent = 'ELLA is speaking...';
+            };
+            
+            utterance.onend = () => {
+                statusSpan.textContent = 'Ready to chat';
+            };
+            
+            synthesis.speak(utterance);
+        }
+        
+        function sendMessage() {
+            const message = messageInput.value.trim();
+            if (!message) return;
+            
+            // Add user message
+            addMessage(message, 'user');
+            messageInput.value = '';
+            statusSpan.textContent = 'ELLA is thinking...';
+            
+            // Detect emotion and language
+            const emotion = detectEmotion(message);
+            const language = detectLanguage(message);
+            
+            // Update emotion display
+            emotionSpan.textContent = `${emotionEmojis[emotion]} ${emotion}`;
+            
+            // Generate response
+            setTimeout(() => {
+                const response = getResponse(message, emotion, language);
+                addMessage(response, 'ella');
+                speak(response);
+                statusSpan.textContent = 'Ready to chat';
+            }, 500);
+        }
+        
+        function addMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            messageDiv.innerHTML = `<div class="message-content">${text}</div>`;
+            messagesDiv.appendChild(messageDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+        
+        // Load voices
+        if (synthesis) {
+            synthesis.onvoiceschanged = () => synthesis.getVoices();
+        }
+        
+        // Focus input
+        messageInput.focus();
+    </script>
+</body>
+</html>

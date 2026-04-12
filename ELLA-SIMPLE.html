@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ELLA - AI Assistant</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .chat-box {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        h1 { color: #667eea; text-align: center; }
+        #messages {
+            height: 400px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin: 20px 0;
+            background: #f9f9f9;
+            border-radius: 5px;
+        }
+        .message {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        .user { background: #667eea; color: white; text-align: right; }
+        .ella { background: #e9ecef; color: #333; }
+        .input-area {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #667eea;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        button {
+            padding: 12px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover { background: #5568d3; }
+        .voice-btn {
+            background: #28a745;
+            font-size: 20px;
+            width: 50px;
+        }
+        .voice-btn.active { background: #dc3545; animation: pulse 1s infinite; }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .status {
+            text-align: center;
+            padding: 10px;
+            color: #666;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-box">
+        <h1>🤖 ELLA - Your AI Assistant</h1>
+        <div class="status" id="status">Ready! Type or click 🎤 to speak</div>
+        <div id="messages">
+            <div class="message ella">
+                👋 Hello! I'm ELLA. I can understand your emotions!<br><br>
+                Try saying:<br>
+                • "I'm frustrated"<br>
+                • "I'm happy"<br>
+                • "Hola ELLA"
+            </div>
+        </div>
+        <div class="input-area">
+            <button class="voice-btn" onclick="startVoice()" id="voiceBtn">🎤</button>
+            <input type="text" id="input" placeholder="Type your message..." onkeypress="if(event.key==='Enter') send()">
+            <button onclick="send()">Send</button>
+        </div>
+    </div>
+
+    <script>
+        let recognition;
+        let synth = window.speechSynthesis;
+
+        // Setup voice recognition
+        if ('webkitSpeechRecognition' in window) {
+            recognition = new webkitSpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            
+            recognition.onstart = () => {
+                document.getElementById('voiceBtn').classList.add('active');
+                document.getElementById('status').textContent = '🎤 Listening...';
+            };
+            
+            recognition.onresult = (e) => {
+                const text = e.results[0][0].transcript;
+                document.getElementById('input').value = text;
+                send();
+            };
+            
+            recognition.onend = () => {
+                document.getElementById('voiceBtn').classList.remove('active');
+                document.getElementById('status').textContent = 'Ready! Type or click 🎤 to speak';
+            };
+            
+            recognition.onerror = () => {
+                document.getElementById('voiceBtn').classList.remove('active');
+                document.getElementById('status').textContent = 'Voice error - try again or type';
+            };
+        }
+
+        function startVoice() {
+            if (recognition) {
+                try {
+                    recognition.start();
+                } catch(e) {
+                    alert('Voice recognition error. Please type your message instead.');
+                }
+            } else {
+                alert('Voice not supported. Please type your message.');
+            }
+        }
+
+        function send() {
+            const input = document.getElementById('input');
+            const msg = input.value.trim();
+            if (!msg) return;
+
+            // Show user message
+            addMessage(msg, 'user');
+            input.value = '';
+
+            // Get ELLA response
+            setTimeout(() => {
+                const response = getResponse(msg);
+                addMessage(response, 'ella');
+                speak(response);
+            }, 500);
+        }
+
+        function addMessage(text, sender) {
+            const div = document.createElement('div');
+            div.className = 'message ' + sender;
+            div.textContent = (sender === 'user' ? 'You: ' : 'ELLA: ') + text;
+            document.getElementById('messages').appendChild(div);
+            document.getElementById('messages').scrollTop = 999999;
+        }
+
+        function getResponse(msg) {
+            const lower = msg.toLowerCase();
+            
+            // Emotions
+            if (lower.includes('frustrated') || lower.includes('stuck') || lower.includes('problem')) {
+                return "I understand you're frustrated. Let me help you! 💪 What's the specific issue?";
+            }
+            if (lower.includes('happy') || lower.includes('great') || lower.includes('awesome')) {
+                return "That's wonderful! I'm so glad to hear that! 😊 How can I help you today?";
+            }
+            if (lower.includes('angry') || lower.includes('mad')) {
+                return "I hear you. Let's work together to fix this. What's bothering you?";
+            }
+            if (lower.includes('sad') || lower.includes('down')) {
+                return "I'm sorry you're feeling down. I'm here for you. 💙 Want to talk about it?";
+            }
+            if (lower.includes('excited') || lower.includes('amazing')) {
+                return "That's amazing! I'm excited too! 🚀 Tell me more!";
+            }
+            if (lower.includes('worried') || lower.includes('concerned')) {
+                return "Don't worry, I'm here to help! 🤗 What's on your mind?";
+            }
+            
+            // Languages
+            if (lower.includes('hola')) {
+                return "¡Hola! Soy ELLA. ¿Cómo puedo ayudarte? 😊";
+            }
+            if (lower.includes('bonjour')) {
+                return "Bonjour! Je suis ELLA. Comment puis-je vous aider? 😊";
+            }
+            
+            // Context
+            if (lower.includes('lead')) {
+                return "I can help you with lead management! I'll analyze, score, and help convert your leads. What do you need?";
+            }
+            if (lower.includes('analytics') || lower.includes('report')) {
+                return "I can generate analytics reports and insights! What metrics would you like to see?";
+            }
+            
+            // Default
+            return "I'm here to help! I understand emotions and can assist with leads, analytics, and more. What do you need? 🤖";
+        }
+
+        function speak(text) {
+            if (!synth) return;
+            
+            synth.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = 1.0;
+            utterance.pitch = 1.1;
+            
+            const voices = synth.getVoices();
+            const female = voices.find(v => v.name.includes('Female') || v.name.includes('Samantha'));
+            if (female) utterance.voice = female;
+            
+            synth.speak(utterance);
+        }
+
+        // Load voices
+        if (synth) {
+            synth.onvoiceschanged = () => synth.getVoices();
+        }
+
+        // Focus input
+        document.getElementById('input').focus();
+    </script>
+</body>
+</html>

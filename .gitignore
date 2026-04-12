@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+.venv/
+venv/
+env/
+dist/
+build/
+
+# Binaries & Installers (Large Files)
+*.msi
+*.msu
+*.exe
+mongodb*
+*.zip
+!frontend-web/*.zip
+!admin-frontend/*.zip
+
+# Environment & Secrets
+.env
+*.local
+.flaskenv
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store

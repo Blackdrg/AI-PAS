@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Automation SME Desktop</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .session-info {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .button:hover {
+            background: #0056b3;
+        }
+        .button.danger {
+            background: #dc3545;
+        }
+        .button.danger:hover {
+            background: #c82333;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        label {
+            display: block;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AI Automation SME Desktop App</h1>
+        <p>This is a demo of the Electron app with session management using electron-store.</p>
+
+        <div id="session-status" class="session-info">
+            <h3>Session Status</h3>
+            <p id="status">Loading...</p>
+        </div>
+
+        <div id="login-form">
+            <h3>Login (Demo)</h3>
+            <label for="token">Token:</label>
+            <input type="text" id="token" placeholder="Enter token" value="demo-token-123">
+
+            <label for="userId">User ID:</label>
+            <input type="number" id="userId" placeholder="User ID" value="1">
+
+            <label for="userName">User Name:</label>
+            <input type="text" id="userName" placeholder="User Name" value="John Doe">
+
+            <label for="userType">User Type:</label>
+            <input type="number" id="userType" placeholder="User Type" value="1">
+
+            <label for="currencyId">Currency ID:</label>
+            <input type="number" id="currencyId" placeholder="Currency ID" value="1">
+
+            <label for="permissions">Permissions:</label>
+            <input type="text" id="permissions" placeholder="Permissions" value="read,write">
+
+            <label for="companyDetails">Company Details (JSON):</label>
+            <textarea id="companyDetails" rows="3">{"name": "ABC Corp", "industry": "Tech"}</textarea>
+
+            <label for="lang">Language:</label>
+            <input type="text" id="lang" placeholder="Language" value="en">
+
+            <button class="button" onclick="login()">Login</button>
+        </div>
+
+        <div id="logout-section" style="display: none;">
+            <button class="button danger" onclick="logout()">Logout</button>
+        </div>
+
+        <button class="button" onclick="checkSession()">Refresh Session Status</button>
+    </div>
+
+    <script>
+        async function checkSession() {
+            try {
+                const session = await window.electronAPI.getSession();
+                const statusEl = document.getElementById('status');
+                const loginForm = document.getElementById('login-form');
+                const logoutSection = document.getElementById('logout-section');
+
+                if (session) {
+                    statusEl.innerHTML = `
+                        <strong>Authenticated:</strong> ${session.authenticated}<br>
+                        <strong>User:</strong> ${session.userName} (ID: ${session.userId})<br>
+                        <strong>Type:</strong> ${session.userType}<br>
+                        <strong>Token:</strong> ${session.token.substring(0, 20)}...<br>
+                        <strong>Permissions:</strong> ${session.permissions}<br>
+                        <strong>Company:</strong> ${JSON.stringify(session.companyDetails)}<br>
+                        <strong>Language:</strong> ${session.lang}
+                    `;
+                    loginForm.style.display = 'none';
+                    logoutSection.style.display = 'block';
+                } else {
+                    statusEl.textContent = 'No active session';
+                    loginForm.style.display = 'block';
+                    logoutSection.style.display = 'none';
+                }
+            } catch (error) {
+                console.error('Error checking session:', error);
+                document.getElementById('status').textContent = 'Error loading session';
+            }
+        }
+
+        async function login() {
+            const sessionData = {
+                token: document.getElementById('token').value,
+                authenticated: true,
+                userId: parseInt(document.getElementById('userId').value),
+                userName: document.getElementById('userName').value,
+                userType: parseInt(document.getElementById('userType').value),
+                currencyId: parseInt(document.getElementById('currencyId').value),
+                permissions: document.getElementById('permissions').value,
+                companyDetails: JSON.parse(document.getElementById('companyDetails').value),
+                lang: document.getElementById('lang').value
+            };
+
+            try {
+                const success = await window.electronAPI.setSession(sessionData);
+                if (success) {
+                    alert('Login successful!');
+                    checkSession();
+                } else {
+                    alert('Login failed!');
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                alert('Login error: ' + error.message);
+            }
+        }
+
+        async function logout() {
+            try {
+                const success = await window.electronAPI.clearSession();
+                if (success) {
+                    alert('Logged out successfully!');
+                    checkSession();
+                } else {
+                    alert('Logout failed!');
+                }
+            } catch (error) {
+                console.error('Logout error:', error);
+                alert('Logout error: ' + error.message);
+            }
+        }
+
+        // Check session on load
+        window.onload = checkSession;
+    </script>
+</body>
+</html>

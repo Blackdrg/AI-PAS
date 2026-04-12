@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Powered Automation Platform - Launcher</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 900px;
+            width: 100%;
+            padding: 40px;
+            animation: fadeIn 0.5s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+        .status {
+            background: #f0f9ff;
+            border-left: 4px solid #3b82f6;
+            padding: 15px;
+            margin-bottom: 30px;
+            border-radius: 5px;
+        }
+        .status.success {
+            background: #f0fdf4;
+            border-left-color: #22c55e;
+        }
+        .options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .option-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            text-decoration: none;
+            display: block;
+        }
+        .option-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .option-card h3 {
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+        .option-card p {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+        .option-card .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.3);
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.75em;
+            margin-top: 10px;
+        }
+        .credentials {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .credentials h3 {
+            color: #92400e;
+            margin-bottom: 15px;
+        }
+        .cred-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-family: 'Courier New', monospace;
+        }
+        .cred-item strong {
+            color: #92400e;
+        }
+        .links {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 30px;
+        }
+        .link-card {
+            background: #f3f4f6;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            text-decoration: none;
+            color: #374151;
+            transition: background 0.3s;
+        }
+        .link-card:hover {
+            background: #e5e7eb;
+        }
+        .link-card strong {
+            display: block;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e5e7eb;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 AI-Powered Automation Platform</h1>
+        <p class="subtitle">Choose your startup method</p>
+
+        <div class="status">
+            <strong>✅ Software Status:</strong> Ready to Launch<br>
+            <strong>🎨 Graphics:</strong> Enhanced with Beautiful Animations<br>
+            <strong>🔗 Connection:</strong> Backend & Frontend Configured
+        </div>
+
+        <h2 style="margin-bottom: 20px; color: #374151;">Choose Your Startup Method:</h2>
+        
+        <div class="options">
+            <a href="EASY-START-DOCKER.bat" class="option-card">
+                <h3>🐳 Docker Start</h3>
+                <p>Easiest method - Uses Docker for MongoDB. No installation needed!</p>
+                <span class="badge">RECOMMENDED</span>
+            </a>
+
+            <a href="INSTALL-AND-START.bat" class="option-card">
+                <h3>⚙️ Install & Start</h3>
+                <p>Install MongoDB and start all services. Best for permanent setup.</p>
+                <span class="badge">FULL SETUP</span>
+            </a>
+
+            <a href="COMPLETE-STARTUP.bat" class="option-card">
+                <h3>⚡ Quick Start</h3>
+                <p>For when MongoDB is already installed. Fastest startup!</p>
+                <span class="badge">FAST</span>
+            </a>
+        </div>
+
+        <div class="credentials">
+            <h3>🔐 Login Credentials</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div>
+                    <strong style="display: block; margin-bottom: 10px;">Regular User:</strong>
+                    <div class="cred-item">
+                        <strong>Email:</strong>
+                        <span>test@example.com</span>
+                    </div>
+                    <div class="cred-item">
+                        <strong>Password:</strong>
+                        <span>password123</span>
+                    </div>
+                </div>
+                <div>
+                    <strong style="display: block; margin-bottom: 10px;">Admin User:</strong>
+                    <div class="cred-item">
+                        <strong>Email:</strong>
+                        <span>admin@example.com</span>
+                    </div>
+                    <div class="cred-item">
+                        <strong>Password:</strong>
+                        <span>admin123</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h3 style="margin-bottom: 15px; color: #374151;">🌐 Application URLs:</h3>
+        <div class="links">
+            <a href="http://localhost:3000/login" class="link-card" target="_blank">
+                <strong>Login Page</strong>
+                <small>localhost:3000/login</small>
+            </a>
+            <a href="http://localhost:3000/dashboard" class="link-card" target="_blank">
+                <strong>Dashboard</strong>
+                <small>localhost:3000/dashboard</small>
+            </a>
+            <a href="http://localhost:5000/health" class="link-card" target="_blank">
+                <strong>Backend API</strong>
+                <small>localhost:5000</small>
+            </a>
+            <a href="TEST-CONNECTION.bat" class="link-card">
+                <strong>Test Connection</strong>
+                <small>Verify Setup</small>
+            </a>
+        </div>
+
+        <div class="footer">
+            <p><strong>🎨 New Features:</strong> Enhanced login page with beautiful animations and modern UI</p>
+            <p style="margin-top: 10px;"><strong>📚 Need Help?</strong> Check 🎯-START-HERE-CHOOSE-METHOD.md for detailed instructions</p>
+            <p style="margin-top: 10px;"><strong>🛑 Stop Services:</strong> Run STOP-ALL-SERVICES.bat</p>
+        </div>
+    </div>
+</body>
+</html>
