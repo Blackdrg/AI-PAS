@@ -1,0 +1,21 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: 'backend'
+    metrics_path: '/metrics'
+    static_configs:
+      - targets: ['backend:5000']
+  - job_name: 'nginx'
+    static_configs:
+      - targets: ['nginx:80']
+  - job_name: 'frontend-web'
+    static_configs:
+      - targets: ['frontend-web:3000']
+  - job_name: 'admin-frontend'
+    static_configs:
+      - targets: ['admin-frontend:3001']
+  - job_name: 'streamlit-dashboard'
+    static_configs:
+      - targets: ['streamlit-dashboard:8501']
+

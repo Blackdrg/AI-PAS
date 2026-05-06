@@ -1,5 +1,34 @@
 {
-  "dependencies": {
-    "dotenv-cli": "^11.0.0"
+  "name": "ai-revenue-engine-real-estate",
+  "version": "3.0.0",
+  "description": "AI Revenue Engine for Real Estate Agents - Increase lead conversion by 25-40% automatically",
+  "main": "backend/server.js",
+  "scripts": {
+    "dev": "cd backend && npm run dev",
+    "start": "cd backend && npm start",
+    "install:all": "npm install && cd backend && npm install && cd ../frontend-web && npm install && cd ../admin-frontend && npm install",
+    "launch": "cd backend && npm start",
+    "test": "cd backend && npm test",
+    "lint": "cd backend && npm run lint",
+    "build": "echo 'Build step for production'"
+  },
+  "keywords": [
+    "real-estate",
+    "ai-automation",
+    "lead-conversion",
+    "whatsapp-automation",
+    "revenue-engine",
+    "india-saas"
+  ],
+  "author": "AI Revenue Engine",
+  "license": "ISC",
+  "repository": {
+    "type": "git",
+    "url": ""
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=8.0.0"
   }
+}
 }

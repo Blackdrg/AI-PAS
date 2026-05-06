@@ -1,25 +1,26 @@
 {
-  "name": "admin-frontend",
-  "version": "0.1.0",
+  "name": "ai-revenue-engine-admin",
+  "version": "3.0.0",
+  "description": "Admin Dashboard for AI Revenue Engine - Real Estate Platform Management",
   "private": true,
   "scripts": {
-    "dev": "node node_modules/next/dist/bin/next dev -p 3001",
-    "build": "node node_modules/next/dist/bin/next build",
-    "start": "node node_modules/next/dist/bin/next start -p 3001",
-    "lint": "eslint"
+    "dev": "next dev -p 3001",
+    "build": "next build",
+    "start": "next start -p 3001",
+    "lint": "eslint ."
   },
   "dependencies": {
     "axios": "^1.13.4",
+    "date-fns": "^3.6.0",
     "framer-motion": "^12.34.1",
     "next": "16.1.6",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-icons": "^5.5.0",
     "recharts": "^3.7.0",
-    "speakeasy": "^2.0.0",
-    "qrcode": "^1.5.3",
-    "bcryptjs": "^2.4.3",
-    "jsonwebtoken": "^9.0.2"
+    "lucide-react": "^0.468.0",
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^2.6.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

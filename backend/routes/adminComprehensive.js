@@ -16,14 +16,22 @@ const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
-// Configure nodemailer
-const transporter = nodemailer.createTransporter({
-  service: 'gmail',
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
-  },
-});
+// Configure nodemailer (optional; avoid crashing if email deps/config are missing)
+let transporter = null;
+try {
+  if (typeof nodemailer?.createTransport === 'function') {
+    transporter = nodemailer.createTransport({
+      service: 'gmail',
+      auth: {
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS,
+      },
+    });
+  }
+} catch (e) {
+  transporter = null;
+}
+
 
 // Middleware for logging admin actions
 const logAdminAction = async (req, res, next) => {

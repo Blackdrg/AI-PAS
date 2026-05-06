@@ -1,0 +1,24 @@
+# Production Dockerfile for backend
+# Uses multi-stage build to reduce image size.
+
+FROM node:20-alpine AS base
+WORKDIR /app
+
+# Install only production deps (no dev deps)
+COPY package*.json ./
+RUN npm ci --omit=dev
+
+# Copy app source
+COPY . .
+
+# Ensure NODE_ENV=production
+ENV NODE_ENV=production
+
+# Logs directory expected by logger.js (default: logs/)
+# docker-compose mounts ./logs -> /app/logs
+
+EXPOSE 5000
+
+# backend/server.js should read PORT env var
+CMD ["node", "server.js"]
+

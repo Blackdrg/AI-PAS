@@ -8,6 +8,16 @@ const helmet = require('helmet');
 const cookieParser = require('cookie-parser');
 const compression = require('compression');
 
+// Models
+const Lead = require('./models/Lead');
+const User = require('./models/User');
+
+// Services
+const notificationService = require('./services/notificationService');
+const RealEstateAutomation = require('./services/realEstateAutomation');
+const RealEstateLeadScorer = require('./services/realEstateLeadScorer');
+
+// Routes (existing imports)
 const authRoutes = require('./routes/auth');
 const authSimpleRoutes = require('./routes/authSimple');
 const dashboardRoutes = require('./routes/dashboard');
@@ -23,6 +33,7 @@ const webhooksRoutes = require('./routes/webhooks');
 const analyticsRoutes = require('./routes/analytics');
 const exportRoutes = require('./routes/export');
 const searchRoutes = require('./routes/search');
+
 const { protect, authorize } = require('./middleware/auth');
 const errorHandler = require('./middleware/errorHandler');
 const { securityHeaders, rateLimiters } = require('./middleware/security');
@@ -50,6 +61,26 @@ const io = new Server(server, {
 // Connect to MongoDB
 const connectDB = require('./config/db');
 connectDB();
+
+// Initialize services
+let realEstateAutomation;
+let leadScorer;
+
+// After MongoDB connection is ready
+mongoose.connection.once('open', () => {
+  logger.info('🔌 MongoDB connected. Initializing Real Estate services...');
+
+  // Initialize lead scorer
+  leadScorer = new RealEstateLeadScorer();
+
+  // Initialize automation service
+  realEstateAutomation = new RealEstateAutomation(Lead, notificationService);
+
+  // Score existing leads without scores
+  RealEstateLeadScorer.scoreExistingLeads(Lead);
+
+  logger.info('✅ Real Estate automation services initialized');
+});
 
 // Middleware - Security & Performance
 app.use(compression());
@@ -84,18 +115,6 @@ app.use(securityHeaders);
 
 // Make io accessible to our router
 app.set('io', io);
-
-// Health check route with detailed info
-app.get('/health', (req, res) => {
-  res.json({
-    status: 'healthy',
-    timestamp: new Date().toISOString(),
-    uptime: process.uptime(),
-    environment: process.env.NODE_ENV || 'development',
-    version: process.env.APP_VERSION || '1.0.0',
-    mongodb: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
-  });
-});
 
 // Metrics endpoint for Prometheus
 app.get('/metrics', (req, res) => {
@@ -224,6 +243,60 @@ app.use('/api/webhooks', webhooksRoutes);
 app.use('/api/analytics', cacheMiddleware(180), analyticsRoutes);
 app.use('/api/export', exportRoutes);
 app.use('/api/search', searchRoutes);
+
+// Real Estate specific routes
+app.use('/api/automation', require('./routes/automation'));
+app.use('/api/scoring', require('./routes/scoring'));
+app.use('/api/demo', require('./routes/demo')); // Demo/test routes
+
+// Initialize route services AFTER routes are imported
+const automationRoutes = require('./routes/automation');
+const scoringRoutes = require('./routes/scoring');
+const demoRoutes = require('./routes/demo');
+
+automationRoutes.initService(realEstateAutomation);
+scoringRoutes.initService(leadScorer);
+demoRoutes.initService(realEstateAutomation); // if needed
+leadsRoutes.initScorer(leadScorer); // Pass scorer to leads routes
+
+// Make services globally available
+app.set('realEstateAutomation', realEstateAutomation);
+app.set('leadScorer', leadScorer);
+
+// Health check endpoint
+app.get('/health', (req, res) => {
+  res.json({
+    status: 'healthy',
+    timestamp: new Date().toISOString(),
+    uptime: process.uptime(),
+    environment: process.env.NODE_ENV || 'development',
+    version: process.env.APP_VERSION || '3.0.0',
+    mongodb: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
+    services: {
+      automation: realEstateAutomation?.isRunning ? 'running' : 'stopped',
+      scoring: leadScorer ? 'initialized' : 'unavailable'
+    },
+    niche: 'real_estate'
+  });
+});
+
+// Backward-compatible alias for environments that expect /api/system/health
+app.get('/api/system/health', (req, res) => {
+  // Reuse the same response shape as /health
+  res.json({
+    status: 'healthy',
+    timestamp: new Date().toISOString(),
+    uptime: process.uptime(),
+    environment: process.env.NODE_ENV || 'development',
+    version: process.env.APP_VERSION || '3.0.0',
+    mongodb: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
+    services: {
+      automation: realEstateAutomation?.isRunning ? 'running' : 'stopped',
+      scoring: leadScorer ? 'initialized' : 'unavailable'
+    },
+    niche: 'real_estate'
+  });
+});
 
 // Error handling middleware
 app.use(errorHandler);

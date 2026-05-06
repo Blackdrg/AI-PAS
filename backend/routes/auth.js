@@ -30,44 +30,51 @@ router.post(
       });
     }
 
-    const { name, email, phone, password, role, emergencyContact } = req.body;
+  const { name, email, phone, password, role, emergencyContact, businessProfile } = req.body;
 
-    try {
-      let user = await User.findOne({ $or: [{ email }, { phone }] });
+  try {
+    let user = await User.findOne({ $or: [{ email }, { phone }] });
 
-      if (user) {
-        return res.status(400).json({
-          success: false,
-          message: 'User already exists with this email or phone',
-        });
-      }
-
-      user = new User({
-        name,
-        email,
-        phone,
-        password,
-        role: role || 'staff',
-        emergencyContact,
+    if (user) {
+      return res.status(400).json({
+        success: false,
+        message: 'User already exists with this email or phone',
       });
+    }
 
-      // Generate OTP for email verification
+    // Create user with real estate business profile if provided
+    const userData = {
+      name,
+      email,
+      phone,
+      password,
+      role: role || 'agent',
+      businessProfile: businessProfile || {}
+    };
+
+    user = new User(userData);
+
+      // Generate OTP for email verification (optional for now)
+      // For real estate MVP, we might skip OTP and auto-verify
       const otp = user.generateOTP('email');
       await user.save();
 
-      // Skip email sending for now
+      // Skip email sending for demo/dev
       console.log('OTP for', email, ':', otp);
 
       res.status(201).json({
         success: true,
-        message: 'User registered successfully. Please check your email for OTP verification.',
+        message: 'Account created successfully! Welcome to AI Revenue Engine.',
         user: {
           id: user._id,
           name: user.name,
           email: user.email,
           phone: user.phone,
           role: user.role,
+          businessProfile: user.businessProfile,
+          stats: user.stats
         },
+        token: user.getSignedJwtToken()
       });
     } catch (err) {
       console.error(err.message);
@@ -154,6 +161,8 @@ router.post(
           email: user.email,
           phone: user.phone,
           role: user.role,
+          businessProfile: user.businessProfile,
+          stats: user.stats
         },
       });
     } catch (err) {

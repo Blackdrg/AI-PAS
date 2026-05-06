@@ -15,8 +15,9 @@ const geistMono = Roboto_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "AI Automation Platform",
-  description: "AI-powered automation solutions for SMEs",
+  title: "AI Revenue Engine for Real Estate | Close 30% More Deals Automatically",
+  description: "AI that responds to every property inquiry within 30 seconds, qualifies leads, and follows up automatically. Real estate agents increase conversion by 25-40%.",
+  keywords: "real estate CRM, lead management, WhatsApp automation, AI lead scoring, property sales, Mumbai real estate, Bangalore property, India",
   icons: {
     icon: [
       { url: "/favicon.ico" },
@@ -25,7 +26,19 @@ export const metadata: Metadata = {
     ],
   },
   manifest: "/site.webmanifest",
-  themeColor: "#3B82F6",
+  themeColor: "#2563EB",
+  openGraph: {
+    title: "AI Revenue Engine for Real Estate",
+    description: "Close 30% more deals automatically with AI-powered WhatsApp automation",
+    type: "website",
+    locale: "en_IN",
+    siteName: "AI Revenue Engine"
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "AI Revenue Engine for Real Estate",
+    description: "Increase lead conversion by 25-40% using AI automation"
+  }
 };
 
 export default function RootLayout({

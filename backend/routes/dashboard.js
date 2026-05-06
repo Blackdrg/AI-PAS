@@ -17,88 +17,128 @@ if (process.env.OPENAI_API_KEY) {
   });
 }
 
-// Get KPI data
-router.get('/kpis', async (req, res) => {
+// Get real estate focused dashboard stats
+router.get('/stats', async (req, res) => {
   try {
     const userId = req.user.id;
     const { startDate, endDate } = req.query;
 
-    let currentStart, currentEnd, prevStart, prevEnd;
-
+    let currentStart, currentEnd;
     if (startDate && endDate) {
       currentStart = new Date(startDate);
       currentEnd = new Date(new Date(endDate).setHours(23, 59, 59, 999));
-      const diff = currentEnd - currentStart;
-      prevEnd = new Date(currentStart.getTime() - 1);
-      prevStart = new Date(prevEnd.getTime() - diff);
     } else {
       const now = new Date();
       currentStart = new Date(now.getFullYear(), now.getMonth(), 1);
       currentEnd = now;
-      prevStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-      prevEnd = new Date(now.getFullYear(), now.getMonth(), 0);
     }
+    const prevStart = new Date(currentStart.getTime() - (currentEnd - currentStart));
+    const prevEnd = new Date(currentStart.getTime() - 1);
 
-    // Run queries in parallel
+    // Parallel queries for performance
     const [
-      totalConversations,
-      conversationsThisMonth,
-      conversationsLastMonth,
-      newLeads,
-      leadsLastMonth,
-      revenueAgg
+      todayLeads,
+      todayAvgResponseTime,
+      hotLeadsCount,
+      conversionRateData,
+      totalLeads,
+      leadsLastPeriod,
+      revenueData,
+      avgResponseTimeLastWeek
     ] = await Promise.all([
-      Conversation.countDocuments({ userId, createdAt: { $gte: currentStart, $lte: currentEnd } }),
-      Conversation.countDocuments({ userId, createdAt: { $gte: currentStart, $lte: currentEnd } }),
-      Conversation.countDocuments({ userId, createdAt: { $gte: prevStart, $lte: prevEnd } }),
-      Lead.countDocuments({ userId, createdAt: { $gte: currentStart, $lte: currentEnd } }),
-      Lead.countDocuments({ userId, createdAt: { $gte: prevStart, $lte: prevEnd } }),
+      // Today's leads
+      Lead.countDocuments({
+        userId,
+        createdAt: {
+          $gte: new Date(new Date().setHours(0, 0, 0, 0)),
+          $lte: new Date(new Date().setHours(23, 59, 59, 999))
+        }
+      }),
+      // Avg response time today
       Lead.aggregate([
-        { $match: { userId: new mongoose.Types.ObjectId(userId), status: 'converted', createdAt: { $gte: currentStart, $lte: currentEnd } } },
-        { $group: { _id: null, total: { $sum: '$value' } } }
+        { $match: { 
+            userId: new mongoose.Types.ObjectId(userId),
+            lastWhatsAppAt: { $exists: true },
+            createdAt: { $gte: new Date(new Date().setHours(0, 0, 0, 0)) }
+          } 
+        },
+        { 
+          $group: { 
+            _id: null, 
+            avgTime: { $avg: { 
+              $subtract: ["$lastWhatsAppAt", "$createdAt"] 
+            } } 
+          } 
+        }
+      ]),
+      // Hot leads count
+      Lead.countDocuments({ userId, isHotLead: true, status: { $in: ['new', 'contacted', 'qualified'] } }),
+      // Conversion rate
+      Lead.aggregate([
+        { $match: { userId: new mongoose.Types.ObjectId(userId), createdAt: { $gte: currentStart, $lte: currentEnd } } },
+        { $group: { _id: null, total: { $sum: 1 }, converted: { $sum: { $cond: [{ $eq: ["$status", "deal_closed"] }, 1, 0] } } } }
+      ]),
+      // Total leads this period
+      Lead.countDocuments({ userId, createdAt: { $gte: currentStart, $lte: currentEnd } }),
+      // Total leads last period
+      Lead.countDocuments({ userId, createdAt: { $gte: prevStart, $lte: prevEnd } }),
+      // Revenue (closed deals)
+      Lead.aggregate([
+        { $match: { 
+            userId: new mongoose.Types.ObjectId(userId), 
+            status: 'deal_closed',
+            actualDealValue: { $gt: 0 },
+            convertedAt: { $gte: currentStart, $lte: currentEnd }
+          } 
+        },
+        { $group: { _id: null, total: { $sum: "$actualDealValue" } } }
+      ]),
+      // Avg response time last week
+      Lead.aggregate([
+        { $match: { 
+            userId: new mongoose.Types.ObjectId(userId),
+            lastWhatsAppAt: { $exists: true },
+            createdAt: { $gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) }
+          } 
+        },
+        { 
+          $group: { 
+            _id: null, 
+            avgTime: { $avg: { $subtract: ["$lastWhatsAppAt", "$createdAt"] } } 
+          } 
+        }
       ])
     ]);
 
-    // Helper to calculate percentage change
-    const calculateChange = (current, previous) => {
-      if (previous === 0) return current > 0 ? '+100%' : '0%';
-      const percent = Math.round(((current - previous) / previous) * 100);
-      return `${percent >= 0 ? '+' : ''}${percent}%`;
+    // Calculate metrics
+    const avgResponseTimeMs = todayAvgResponseTime[0]?.avgTime || avgResponseTimeLastWeek[0]?.avgTime || 0;
+    const avgResponseTimeSeconds = Math.round(avgResponseTimeMs / 1000);
+
+    const conversion = conversionRateData[0];
+    const conversionRate = conversion?.total > 0 ? Math.round((conversion.converted / conversion.total) * 100) : 0;
+
+    const totalRevenue = revenueData[0]?.total || 0;
+
+    // Calculate week-over-week growth
+    const weeklyGrowth = leadsLastPeriod > 0 
+      ? Math.round(((totalLeads - leadsLastPeriod) / leadsLastPeriod) * 100)
+      : 0;
+
+    // Build response
+    const stats = {
+      todayLeads: todayLeads || 0,
+      avgResponseTime: avgResponseTimeSeconds,
+      hotLeadsCount: hotLeadsCount || 0,
+      conversionRate: conversionRate,
+      revenueForecast: totalRevenue,
+      weeklyConversion: 0, // Could calculate weekly delta
+      monthlyGrowth: weeklyGrowth
     };
 
-    const totalRevenue = revenueAgg[0]?.total || 0;
-
-    const kpis = [
-      { 
-        title: 'Total Conversations', 
-        value: totalConversations.toLocaleString(), 
-        change: calculateChange(conversationsThisMonth, conversationsLastMonth), 
-        icon: '💬' 
-      },
-      { 
-        title: 'New Leads', 
-        value: newLeads.toLocaleString(), 
-        change: calculateChange(newLeads, leadsLastMonth), 
-        icon: '👥' 
-      },
-      { 
-        title: 'Automation Success Rate', 
-        value: '94%', 
-        change: '+2%', 
-        icon: '⚙️' 
-      }, // Kept static as Automation model is not yet defined
-      { 
-        title: 'Revenue Generated', 
-        value: `$${totalRevenue.toLocaleString()}`, 
-        change: '+15%', 
-        icon: '💰' 
-      },
-    ];
-
-    res.json(kpis);
+    res.json(stats);
   } catch (error) {
-    console.error('Error fetching KPIs:', error);
-    res.status(500).json({ message: 'Server error' });
+    console.error('Error fetching dashboard stats:', error);
+    res.status(500).json({ message: 'Server error', error: error.message });
   }
 });
 

@@ -61,6 +61,83 @@ class NotificationService {
     }
   }
 
+
+  /**
+   * Send WhatsApp message via WhatsApp Business API
+   * @param {Object} options - { to, message, templateId?, variables? }
+   * - to: phone number (with country code)
+   * - message: text content (for session messages)
+   * - templateId: name of pre-approved template (for template messages)
+   * - variables: object of template variables if using template
+   */
+  async sendWhatsApp({ to, message, templateId, variables = {} }) {
+    // For development/demo mode without real WhatsApp credentials
+    if (!process.env.WHATSAPP_ACCESS_TOKEN || !process.env.WHATSAPP_PHONE_NUMBER_ID) {
+      console.log(`[WhatsApp Demo] To: ${to}, Message: ${message}`);
+      return {
+        success: true,
+        message: 'WhatsApp message simulated (no credentials)',
+        mock: true
+      };
+    }
+
+    try {
+      const url = `https://graph.facebook.com/${process.env.WHATSAPP_API_VERSION}/${process.env.WHATSAPP_PHONE_NUMBER_ID}/messages`;
+
+      // Determine message type
+      let payload;
+
+      if (templateId) {
+        // Send as pre-approved template (for messages outside 24h window)
+        payload = {
+          messaging_product: 'whatsapp',
+          to: to.replace(/\D/g, ''),
+          type: 'template',
+          template: {
+            name: templateId,
+            language: { code: 'en' },
+            components: []
+          }
+        };
+      } else {
+        // Send as session text message (within 24h window)
+        payload = {
+          messaging_product: 'whatsapp',
+          to: to.replace(/\D/g, ''),
+          type: 'text',
+          text: { body: message }
+        };
+      }
+
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${process.env.WHATSAPP_ACCESS_TOKEN}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        return {
+          success: true,
+          messageId: result.messages?.[0]?.id
+        };
+      } else {
+        console.error('WhatsApp API Error:', result);
+        return {
+          success: false,
+          error: result.error?.message || 'WhatsApp API error'
+        };
+      }
+    } catch (error) {
+      console.error('WhatsApp Error:', error);
+      return { success: false, error: error.message };
+    }
+  }
+
   async sendAlert(alert, channels = ['email']) {
     const results = {};
     

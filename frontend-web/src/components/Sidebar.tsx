@@ -7,11 +7,13 @@ import { useAuth } from '@/context/AuthContext';
 
 const navigation = [
   { name: 'Dashboard', href: '/dashboard', icon: '📊' },
-  { name: 'Conversations', href: '/conversations', icon: '💬' },
-  { name: 'Leads', href: '/leads', icon: '👥' },
-  { name: 'Automation', href: '/automation', icon: '⚙️' },
+  { name: 'Leads', href: '/leads', icon: '🏠' },
+  { name: 'Hot Leads', href: '/leads?filter=hot', icon: '🔥' },
+  { name: 'Automation', href: '/automation', icon: '⚡' },
+  { name: 'Templates', href: '/templates', icon: '📝' },
   { name: 'Analytics', href: '/analytics', icon: '📈' },
   { name: 'Settings', href: '/settings', icon: '⚙️' },
+  { name: 'Integrations', href: '/integrations', icon: '🔗' },
 ];
 
 const adminNavigation = [
@@ -82,10 +84,13 @@ interface SidebarContentProps {
 function SidebarContent({ user, pathname, onLogout, onClose }: SidebarContentProps) {
   return (
     <div className="flex flex-col h-full">
-      {/* Logo */}
-      <div className="flex items-center justify-center h-16 px-4 bg-blue-600 dark:bg-blue-700">
-        <h1 className="text-xl font-bold text-white">AI Automation</h1>
-      </div>
+       {/* Logo */}
+       <div className="flex items-center justify-center h-16 px-4 bg-[#2563EB]">
+         <h1 className="text-lg font-bold text-white flex items-center gap-2">
+           <span className="text-xl">🏠</span>
+           Revenue Engine
+         </h1>
+       </div>
 
       {/* Navigation */}
       <nav className="flex-1 px-4 py-6 space-y-2">
