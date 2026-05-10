@@ -14,7 +14,7 @@ const clearData = async () => {
     await mongoose.connect(process.env.MONGO_URI);
     console.log('Connected to MongoDB');
 
-    const adminEmail = 'blackbeard@daredevil0101a@gmail.drg';
+    const adminEmail = 'blackbeard.deg444@dragon.drk';
     const user = await User.findOne({ email: adminEmail });
 
     if (!user) {

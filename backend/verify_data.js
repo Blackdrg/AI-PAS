@@ -16,7 +16,7 @@ const verifyData = async () => {
     console.log('Connected to MongoDB');
 
     // Find the admin user
-    const adminEmail = 'blackbeard@daredevil0101a@gmail.drg';
+    const adminEmail = 'blackbeard.deg444@dragon.drk';
     const user = await User.findOne({ email: adminEmail });
 
     if (!user) {

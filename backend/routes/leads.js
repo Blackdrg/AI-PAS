@@ -98,7 +98,7 @@ router.get('/', protect, async (req, res) => {
  * GET /api/leads/stats
  * Get lead statistics
  */
-router.get('/stats', async (req, res) => {
+router.get('/stats', protect, async (req, res) => {
   try {
     const userId = req.user.id;
 
@@ -147,7 +147,7 @@ router.get('/stats', async (req, res) => {
  * GET /api/leads/:id
  * Get single lead with full details
  */
-router.get('/:id', async (req, res) => {
+router.get('/:id', protect, async (req, res) => {
   try {
     const lead = await Lead.findOne({
       _id: req.params.id,
@@ -168,7 +168,7 @@ router.get('/:id', async (req, res) => {
  * POST /api/leads
  * Create new lead (with auto-scoring)
  */
-router.post('/', async (req, res) => {
+router.post('/', protect, async (req, res) => {
   try {
     const leadData = {
       ...req.body,
@@ -216,7 +216,7 @@ router.post('/', async (req, res) => {
  * PUT /api/leads/:id
  * Update lead
  */
-router.put('/:id', async (req, res) => {
+router.put('/:id', protect, async (req, res) => {
   try {
     const updateData = { ...req.body };
 
@@ -268,7 +268,7 @@ router.put('/:id', async (req, res) => {
  * DELETE /api/leads/:id
  * Delete lead
  */
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', protect, async (req, res) => {
   try {
     const lead = await Lead.findOneAndDelete({
       _id: req.params.id,

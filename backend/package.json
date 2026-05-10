@@ -63,8 +63,10 @@
   },
   "devDependencies": {
     "axios": "^1.16.0",
-    "mocha": "^10.2.0",
+    "chai": "^6.2.2",
+    "jest": "^30.4.2",
+    "mocha": "^10.8.2",
     "nodemon": "^3.1.11",
-    "supertest": "^6.3.3"
+    "supertest": "^6.3.4"
   }
 }

@@ -1,5 +1,13 @@
 # 🔐 LOGIN CREDENTIALS
 
+## Admin Account
+
+**Email:** blackbeard.deg444@dragon.drk
+**Password:** Admin123!
+**Role:** admin
+
+---
+
 ## Test User Account
 
 **Email:** test@test.com  

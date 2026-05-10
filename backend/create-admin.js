@@ -10,10 +10,10 @@ const createAdmin = async () => {
     console.log('Connected to MongoDB');
 
     // Check if admin already exists
-    const existingAdmin = await User.findOne({ email: 'blackbeard444@devil.com' });
+    const existingAdmin = await User.findOne({ email: 'blackbeard.deg444@dragon.drk' });
     if (existingAdmin) {
       console.log('Admin user already exists');
-      console.log('Email: blackbeard444@devil.com');
+      console.log('Email: blackbeard.deg444@dragon.drk');
       console.log('Password: Admin123!');
       process.exit(0);
     }
@@ -21,7 +21,7 @@ const createAdmin = async () => {
     // Create admin user
     const admin = new User({
       name: 'Admin User',
-      email: 'blackbeard444@devil.com',
+      email: 'blackbeard.deg444@dragon.drk',
       phone: '+9876543210',
       password: 'Admin123!',
       role: 'admin',
@@ -31,7 +31,7 @@ const createAdmin = async () => {
     await admin.save();
 
     console.log('Admin user created successfully');
-    console.log('Email: blackbeard444@devil.com');
+    console.log('Email: blackbeard.deg444@dragon.drk');
     console.log('Password: Admin123!');
     console.log('Role: admin');
 
