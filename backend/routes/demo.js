@@ -154,7 +154,7 @@ router.post('/simulate-lead', protect, async (req, res) => {
  * GET /api/demo/stats
  * Get demo system statistics
  */
-router.get('/stats', protect, (req, res) => {
+router.get('/stats', protect, async (req, res) => {
   try {
     const getStats = async () => {
       const totalLeads = await Lead.countDocuments();
@@ -202,5 +202,10 @@ router.delete('/clear', protect, authorize('admin'), async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 });
+
+// Initialize service (optional, if needed by other components)
+router.initService = (automationService) => {
+  // Store or use the service if necessary
+};
 
 module.exports = router;

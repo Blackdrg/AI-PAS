@@ -13,7 +13,7 @@
     "pm2:logs": "pm2 logs ai-revenue-engine",
     "pm2:monitor": "pm2 monit",
     "permanent": "pm2 start ecosystem.config.js && pm2 save && pm2 startup",
-    "test": "mocha --exit",
+    "test": "jest --forceExit",
     "test:api": "node test_api.js",
     "verify": "node verify_features.js",
     "seed": "node seed_data.js",
@@ -63,8 +63,10 @@
   },
   "devDependencies": {
     "axios": "^1.16.0",
-    "mocha": "^10.2.0",
+    "chai": "^6.2.2",
+    "jest": "^30.4.2",
+    "mocha": "^10.8.2",
     "nodemon": "^3.1.11",
-    "supertest": "^6.3.3"
+    "supertest": "^6.3.4"
   }
 }

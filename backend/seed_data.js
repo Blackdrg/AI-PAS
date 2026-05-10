@@ -17,7 +17,7 @@ const seedData = async () => {
 
     // Find the admin user (created by create-admin.js)
     // Using the email defined in your create-admin.js script
-    const adminEmail = 'blackbeard@daredevil0101a@gmail.drg';
+    const adminEmail = 'blackbeard.deg444@dragon.drk';
     let user = await User.findOne({ email: adminEmail });
 
     if (!user) {
